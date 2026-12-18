@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PocketLedger – UI Prototype</title>
+<style>
+:root{--teal:#315E91;--bg:#F1F3F6;--ink:#1B2738;--green:#15803D;--red:#B91C1C;--side:#172A42;--blue:#3679D3;--muted:#687386;--line:#E7EAF0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button{font-family:inherit;font-size:14px;cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- Login ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F2F5FA;padding:20px}
+.lcard{background:#fff;border-radius:26px;padding:30px 34px 26px;width:100%;max-width:540px;box-shadow:0 8px 30px rgba(23,42,66,.08)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.brand .ic{width:46px;height:46px;background:var(--blue);color:#fff;font-weight:700;font-size:24px;display:flex;align-items:center;justify-content:center}
+.brand b{font-size:17px;display:block}.brand span{font-size:13px;color:#778195}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--blue);margin-bottom:8px}
+.lcard h1{font-size:28px;margin:0 0 5px}
+.lcard p.sub{color:#778195;margin:0 0 23px}
+.lcard label{display:block;font-weight:700;font-size:13px;color:#465367;margin-bottom:6px}
+.lcard input{width:100%;height:48px;border:1px solid #DCE2EA;padding:8px 10px;font-size:14px;margin-bottom:14px;font-family:inherit}
+.pwrow{display:flex;gap:8px;margin-bottom:14px}.pwrow input{margin:0}
+.pwrow button{border:1px solid #DCE2EA;background:#F2F5FA;padding:0 13px}
+.primary{width:100%;height:52px;background:var(--blue);color:#fff;border:0;font-weight:700;margin-top:6px}
+.switch{text-align:center;margin-top:18px;font-size:13px}
+.switch a{color:var(--blue);font-weight:700;cursor:pointer;margin-left:4px}
+
+/* ---------- App shell ---------- */
+#app{display:flex;min-height:100vh}
+aside{width:250px;background:var(--side);padding:24px 16px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside .brand{margin-bottom:22px;gap:10px}
+aside .brand .ic{width:38px;height:38px;font-size:20px;background:#3E78B5}
+aside .brand b{color:#fff;font-size:19px}
+nav{flex:1}
+nav button,.foot button{display:block;width:100%;text-align:left;background:var(--side);color:#D5DDEA;border:0;padding:13px 16px;font-weight:700;margin-bottom:5px}
+nav button:hover,.foot button:hover{background:#1f3753}
+nav button.active,.foot button.active{background:var(--teal);color:#fff}
+.foot{border-top:1px solid #33465D;padding-top:10px}
+main{flex:1;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 28px 16px;gap:16px;flex-wrap:wrap}
+header small{font-size:11px;font-weight:700;color:#52749B;letter-spacing:.04em}
+header h2{margin:4px 0 0;font-size:30px}
+.hctl{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:16px;padding:9px 16px}
+.btn:active{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+.page{padding:0 26px 24px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+
+/* ---------- Cards / tables ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.card{background:#fff;border-radius:16px;padding:12px 14px}
+.card .t{color:var(--teal);margin-bottom:6px}
+.card .big{font-size:22px;font-weight:700}
+.card.dark{background:#203D63}.card.dark .t{color:#DCE8F5}.card.dark .big{color:#fff}.card.dark small{color:#DCE8F5}
+.g{color:var(--green)}.r{color:var(--red)}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:#F7F8FA;color:#6B7280;font-size:12px;text-align:left;padding:9px 10px}
+td{padding:9px 10px;border-top:1px solid var(--line)}
+tr.sel td{background:#DCE8F5}
+tbody tr{cursor:pointer}
+td.amt,th.amt{text-align:right}
+.tw{background:#fff;border-radius:6px;overflow:auto;border:1px solid var(--line)}
+.bar{position:relative;height:26px;background:#E5E7EB;border-radius:3px;margin-bottom:6px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#111;mix-blend-mode:normal;text-shadow:0 0 3px #fff}
+.field{border:1px solid var(--teal);border-radius:6px;padding:6px 9px;font-family:inherit;font-size:14px;background:#fff}
+select.field{padding:6px}
+.prog{position:relative;height:20px;background:#E5E7EB;border-radius:3px;min-width:120px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--teal)}
+.prog span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:20px;text-shadow:0 0 3px #fff}
+.status-Paid{color:var(--green)}.status-Overdue{color:var(--red);font-weight:700}.status-Duesoon{color:#B45309;font-weight:700}
+
+/* settings */
+.menu{display:grid;gap:10px;max-width:320px}
+.menu .btn{padding:12px 16px;text-align:center}
+
+/* ---------- Modal ---------- */
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlg{background:#fff;border-radius:8px;min-width:320px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dlg h3{margin:0;padding:14px 18px;font-size:15px;border-bottom:1px solid var(--line)}
+.dlg .body{padding:14px 18px;display:grid;gap:6px}
+.dlg .body label{font-size:13px;margin-top:4px}
+.dlg .body .field{width:100%}
+.dlg .ft{padding:12px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+.dlg .ft button{padding:7px 18px;border-radius:4px;border:1px solid #C7CDD6;background:#F3F4F6}
+.dlg .ft button.ok{background:var(--teal);color:#fff;border-color:var(--teal)}
+.dlg .err{color:var(--red);font-size:13px}
+.note{font-size:12px;color:#8892a2;margin-top:14px}
+@media(max-width:860px){aside{width:200px}.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="lcard">
+    <div class="brand"><div class="ic">₱</div><div><b>PocketLedger</b><span>Personal finance manager</span></div></div>
+    <div class="eyebrow">PERSONAL FINANCE</div>
+    <h1 id="ltitle">Welcome back</h1>
+    <p class="sub" id="lsub">Sign in to view your private finance dashboard.</p>
+    <label>Email address</label>
+    <input id="lemail" type="text" value="demo@pocketledger.com">
+    <label>Password</label>
+    <div class="pwrow"><input id="lpw" type="password" value="password123"><button id="lshow" type="button">Show</button></div>
+    <div id="lconfwrap" class="hidden"><label>Confirm password</label><input id="lconf" type="password"></div>
+    <button class="primary" id="lsubmit">Sign in</button>
+    <div class="switch"><span id="lswtxt">New to PocketLedger?</span><a id="lsw">Create an account</a></div>
+    <div class="note" style="text-align:center">UI prototype – any valid email &amp; an 8+ character password will work.</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand"><div class="ic">P</div><b>PocketLedger</b></div>
+    <nav id="nav"></nav>
+    <div class="foot"><button data-k="Settings">Settings</button></div>
+  </aside>
+  <main>
+    <header>
+      <div><small>PERSONAL FINANCE</small><h2 id="ptitle">Overview</h2></div>
+      <div class="hctl"><span id="uemail"></span><button class="btn" id="signout">Sign out</button><button class="btn" id="hadd">+ Add transaction</button></div>
+    </header>
+    <div class="page" id="page"></div>
+  </main>
+</div>
+
+<div id="modal" class="hidden"></div>
+
+<script>
+/* ================= Data (in-memory sample data) ================= */
+const today = new Date();
+const iso = d => d.toISOString().slice(0,10);
+const off = n => { const d=new Date(); d.setDate(d.getDate()+n); return iso(d); };
+let nid = 100;
+const db = {
+  categories:[
+    ...["Allowance","Salary","Sales","Other"].map((n,i)=>({id:i+1,name:n,type:"Income"})),
+    ...["Food","Fare","Load","School","Bills","Other"].map((n,i)=>({id:i+5,name:n,type:"Expense"}))],
+  transactions:[],bills:[],goals:[],contributions:[]
+};
+const cat = n=>db.categories.find(c=>c.name===n.split("|")[0]&&c.type===n.split("|")[1]).id;
+[[0,"Allowance|Income",3000,"Weekly allowance"],[-1,"Food|Expense",120,"Lunch at canteen"],[-2,"Fare|Expense",60,"Jeepney fare"],
+ [-3,"Load|Expense",100,"Mobile load"],[-4,"School|Expense",350,"Printing & bond paper"],[-6,"Sales|Income",850,"Sold stickers"],
+ [-8,"Food|Expense",95,""],[-10,"Bills|Expense",499,"Internet share"],[-14,"Salary|Income",4500,"Part-time pay"]]
+ .forEach(([d,c,a,n],i)=>db.transactions.push({id:i+1,cid:cat(c),amount:a,date:off(d),note:n}));
+db.bills=[
+ {id:1,name:"Internet",amount:999,due:off(-2),repeat:"Monthly",paid:false},
+ {id:2,name:"Phone plan",amount:399,due:off(2),repeat:"Monthly",paid:false},
+ {id:3,name:"Netflix share",amount:150,due:off(12),repeat:"Monthly",paid:false},
+ {id:4,name:"School ID renewal",amount:200,due:off(-20),repeat:"None",paid:true}];
+db.goals=[{id:1,name:"New laptop",target:35000,deadline:off(150)},{id:2,name:"Emergency fund",target:10000,deadline:off(90)}];
+db.contributions=[{goal:1,amount:8500},{goal:1,amount:2000},{goal:2,amount:6200}];
+
+let user=null, page="Overview", selected=null, filters={q:"",type:"All"}, period="Month";
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const peso=n=>"₱"+Number(n).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const catOf=id=>db.categories.find(c=>c.id===id);
+function amountOf(v){const n=parseFloat(String(v).replace(/,/g,""));if(!(n>0))throw "Enter an amount greater than 0.";return n}
+function dateOf(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v.trim())||isNaN(new Date(v)))throw "Enter the date as YYYY-MM-DD.";return v.trim()}
+function textOf(v){if(!v.trim())throw "Name is required.";return v.trim()}
+
+/* modal form: fields = [{label, html}] ; save() may throw string */
+function form(title,fields,save,okText="OK"){
+  const m=$("#modal");
+  m.innerHTML=`<div class="dlg"><h3>${title}</h3><div class="body">${fields.join("")}<div class="err" id="ferr"></div></div>
+  <div class="ft"><button id="fcancel">Cancel</button><button class="ok" id="fok">${okText}</button></div></div>`;
+  m.classList.remove("hidden");
+  $("#fcancel").onclick=()=>m.classList.add("hidden");
+  $("#fok").onclick=()=>{try{save();m.classList.add("hidden");render()}catch(e){$("#ferr").textContent=e.message||e}};
+}
+function info(msg,title="PocketLedger"){
+  const m=$("#modal");
+  m.innerHTML=`<div class="dlg"><h3>${title}</h3><div class="body" style="white-space:pre-line">${esc(msg)}</div><div class="ft"><button class="ok" id="iok">OK</button></div></div>`;
+  m.classList.remove("hidden");$("#iok").onclick=()=>m.classList.add("hidden");
+}
+function confirmBox(msg,yes){
+  const m=$("#modal");
+  m.innerHTML=`<div class="dlg"><h3>Confirm</h3><div class="body">${esc(msg)}</div><div class="ft"><button id="cn">No</button><button class="ok" id="cy">Yes</button></div></div>`;
+  m.classList.remove("hidden");$("#cn").onclick=()=>m.classList.add("hidden");
+  $("#cy").onclick=()=>{m.classList.add("hidden");yes();render()};
+}
+const fld=(l,v="",id)=>`<label>${l}</label><input class="field" id="${id}" value="${esc(v)}">`;
+const sel=(l,opts,v,id,dis)=>`<label>${l}</label><select class="field" id="${id}" ${dis?"disabled":""}>${opts.map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select>`;
+
+/* ================= Login ================= */
+let creating=false;
+function loginMode(){
+  $("#ltitle").textContent=creating?"Create your account":"Welcome back";
+  $("#lsub").textContent=creating?"Your finance data will be private to your account.":"Sign in to view your private finance dashboard.";
+  $("#lconfwrap").classList.toggle("hidden",!creating);
+  $("#lsubmit").textContent=creating?"Create account":"Sign in";
+  $("#lswtxt").textContent=creating?"Already have an account?":"New to PocketLedger?";
+  $("#lsw").textContent=creating?"Sign in":"Create an account";
+}
+$("#lsw").onclick=()=>{creating=!creating;loginMode()};
+$("#lshow").onclick=()=>{const p=$("#lpw"),s=p.type==="password";p.type=s?"text":"password";$("#lshow").textContent=s?"Hide":"Show"};
+$("#lsubmit").onclick=()=>{
+  try{
+    const e=$("#lemail").value.trim().toLowerCase(),p=$("#lpw").value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))throw "Enter a valid email address.";
+    if(p.length<8)throw creating?"Password must be at least 8 characters.":"Email or password is incorrect.";
+    if(creating&&p!==$("#lconf").value)throw "Passwords do not match.";
+    user=e;$("#login").classList.add("hidden");$("#app").classList.remove("hidden");$("#uemail").textContent=user;
+    page="Overview";render();
+    const due=db.bills.filter(b=>!b.paid&&b.due<=off(3));
+    if(due.length)info("Bills overdue or due soon:\n"+due.map(b=>`${b.name} (due ${b.due})`).join("\n"));
+  }catch(x){info(x.message||x,"Please check")}
+};
+$("#signout").onclick=()=>{$("#app").classList.add("hidden");$("#login").classList.remove("hidden")};
+
+/* ================= Navigation ================= */
+const NAV=[["Overview","Overview"],["History","Transactions"],["__quick","Quick add"],["Bills","Bills & payments"],["Savings","Savings goals"],["Summary","Spending summary"],["Categories","Categories"]];
+const TITLES={Overview:"Overview",History:"Transactions",Bills:"Bills & payments",Savings:"Savings goals",Summary:"Spending summary",Categories:"Categories",Settings:"Settings"};
+$("#nav").innerHTML=NAV.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
+document.querySelectorAll("aside button").forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k; if(k==="__quick"){txnForm();return}
+  go(k);
+});
+$("#hadd").onclick=()=>txnForm();
+function go(k){page=k;selected=null;render()}
+
+function render(){
+  $("#ptitle").textContent=TITLES[page];
+  document.querySelectorAll("aside button").forEach(b=>b.classList.toggle("active",b.dataset.k===page));
+  const p=$("#page");
+  ({Overview,History,Bills,Savings,Summary,Categories,Settings}[page])(p);
+  bindRows();
+}
+function bindRows(){
+  document.querySelectorAll("tbody tr[data-id]").forEach(tr=>tr.onclick=()=>{selected=+tr.dataset.id;document.querySelectorAll("tbody tr").forEach(r=>r.classList.remove("sel"));tr.classList.add("sel")});
+  if(selected)document.querySelector(`tbody tr[data-id="${selected}"]`)?.classList.add("sel");
+}
+function pick(){if(!selected){info("Select a row first.");return null}return selected}
+function crudBar(addFn,editFn,delFn,extra=""){
+  return `<div class="row" style="margin-top:10px"><button class="btn" id="cadd">Add</button><button class="btn" id="cedit">Edit</button><button class="btn" id="cdel">Delete</button>${extra}</div>`;
+}
+function wireCrud(list,addFn,editFn){
+  $("#cadd").onclick=()=>addFn(null);
+  $("#cedit").onclick=()=>{const id=pick();if(id)editFn(id)};
+  $("#cdel").onclick=()=>{const id=pick();if(id)confirmBox("Delete this record?",()=>{
+    const i=list().findIndex(x=>x.id===id);
+    if(list()===db.categories&&db.transactions.some(t=>t.cid===id)){info("Cannot delete. This record may still be in use.");return}
+    list().splice(i,1);selected=null})};
+}
+
+/* ================= Overview ================= */
+function totals(from,to){
+  let inc=0,exp=0,n=0;
+  db.transactions.forEach(t=>{if((from&&t.date<from)||(to&&t.date>to))return;n++;catOf(t.cid).type==="Income"?inc+=t.amount:exp+=t.amount});
+  return{inc,exp,n};
+}
+function Overview(p){
+  const t=totals();
+  const recent=[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,8);
+  p.innerHTML=`<div class="row"><button class="btn" id="o1">+ Add transaction</button><button class="btn" id="o2">Refresh data</button><button class="btn" id="o3">View all transactions</button></div>
+  <div class="grid2">
+   <div class="card dark"><div class="t">Net recorded balance</div><div class="big">${peso(t.inc-t.exp)}</div><small>Income minus expenses</small></div>
+   <div class="card"><div class="t">Total income</div><div class="big g">${peso(t.inc)}</div></div>
+   <div class="card"><div class="t">Total expenses</div><div class="big r">${peso(t.exp)}</div></div>
+   <div class="card"><div class="t">Transactions</div><div class="big">${t.n}</div></div></div>
+  <div class="card"><div class="t">Recent transactions</div><table><thead><tr><th>Date</th><th>Details</th><th>Category</th><th class="amt">Amount</th></tr></thead><tbody>
+  ${recent.length?recent.map(x=>{const c=catOf(x.cid),inc=c.type==="Income";return `<tr style="cursor:default"><td>${x.date}</td><td>${esc(x.note.trim()||c.name)}</td><td>${c.name}</td><td class="amt ${inc?"g":"r"}">${inc?"+":"-"}${peso(x.amount)}</td></tr>`}).join(""):`<tr><td></td><td>No transactions yet</td><td></td><td></td></tr>`}
+  </tbody></table></div>`;
+  $("#o1").onclick=()=>txnForm();$("#o2").onclick=render;$("#o3").onclick=()=>go("History");
+}
+
+/* ================= Transactions ================= */
+function txnForm(id=null){
+  const old=id?db.transactions.find(t=>t.id===id):null;
+  const oc=old?catOf(old.cid):null;
+  let type=oc?oc.type:"Expense";
+  const catOpts=t=>db.categories.filter(c=>c.type===t).map(c=>c.name).sort();
+  form(id?"Edit transaction":"Add transaction",[
+    sel("Type",["Expense","Income"],type,"f_type"),
+    fld("Amount",old?old.amount:"","f_amt"),
+    sel("Category",catOpts(type),oc?oc.name:catOpts(type)[0],"f_cat"),
+    fld("Date (YYYY-MM-DD)",old?old.date:iso(today),"f_date"),
+    fld("Note (optional)",old?old.note:"","f_note")],
+  ()=>{
+    const c=db.categories.find(c=>c.name===$("#f_cat").value&&c.type===$("#f_type").value);
+    if(!c)throw "Choose a category.";
+    const rec={cid:c.id,amount:amountOf($("#f_amt").value),date:dateOf($("#f_date").value),note:$("#f_note").value.trim()};
+    if(old)Object.assign(old,rec);else db.transactions.push({id:++nid,...rec});
+  },"OK");
+  $("#f_type").onchange=e=>{$("#f_cat").innerHTML=catOpts(e.target.value).map(n=>`<option>${n}</option>`).join("")};
+}
+function History(p){
+  const rows=db.transactions.filter(t=>{const c=catOf(t.cid);
+    return (filters.type==="All"||c.type===filters.type)&&`${t.date} ${c.name} ${t.note}`.toLowerCase().includes(filters.q.toLowerCase())})
+    .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  p.innerHTML=`<div class="row"><span>Search date, category, note</span><input class="field" id="hq" value="${esc(filters.q)}"><select class="field" id="ht">${["All","Income","Expense"].map(o=>`<option ${o===filters.type?"selected":""}>${o}</option>`).join("")}</select><button class="btn" id="hs">Search</button></div>
+  <div class="tw"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th class="amt">Amount (PHP)</th><th>Note</th></tr></thead><tbody>
+  ${rows.map(t=>{const c=catOf(t.cid);return `<tr data-id="${t.id}"><td>${t.date}</td><td>${c.type}</td><td>${c.name}</td><td class="amt">${peso(t.amount)}</td><td>${esc(t.note)}</td></tr>`}).join("")}
+  </tbody></table></div>${crudBar()}`;
+  $("#hs").onclick=()=>{filters.q=$("#hq").value.trim();filters.type=$("#ht").value;render()};
+  $("#hq").onkeydown=e=>{if(e.key==="Enter")$("#hs").click()};
+  wireCrud(()=>db.transactions,()=>txnForm(),id=>txnForm(id));
+}
+
+/* ================= Bills ================= */
+const billStatus=b=>b.paid?"Paid":b.due<iso(today)?"Overdue":b.due<=off(3)?"Due soon":"Upcoming";
+function billForm(id){
+  const old=id?db.bills.find(b=>b.id===id):null;
+  form("Bill",[fld("Name",old?.name,"b_n"),fld("Amount",old?.amount,"b_a"),fld("Due date (YYYY-MM-DD)",old?.due||iso(today),"b_d"),
+    sel("Repeat",["None","Weekly","Monthly","Yearly"],old?.repeat||"None","b_r")],()=>{
+    const rec={name:textOf($("#b_n").value),amount:amountOf($("#b_a").value),due:dateOf($("#b_d").value),repeat:$("#b_r").value};
+    if(old)Object.assign(old,rec);else db.bills.push({id:++nid,...rec,paid:false});
+  });
+}
+function Bills(p){
+  const rows=[...db.bills].sort((a,b)=>(a.paid-b.paid)||a.due.localeCompare(b.due));
+  p.innerHTML=`<div class="tw"><table><thead><tr><th>Bill</th><th class="amt">Amount (PHP)</th><th>Due date</th><th>Repeat</th><th>Status</th></tr></thead><tbody>
+  ${rows.map(b=>{const s=billStatus(b);return `<tr data-id="${b.id}"><td>${esc(b.name)}</td><td class="amt">${peso(b.amount)}</td><td>${b.due}</td><td>${b.repeat}</td><td class="status-${s.replace(" ","")}">${s}</td></tr>`}).join("")}
+  </tbody></table></div>${crudBar(0,0,0,'<button class="btn" id="mp">Mark paid</button>')}`;
+  wireCrud(()=>db.bills,()=>billForm(null),id=>billForm(id));
+  $("#mp").onclick=()=>{const id=pick();if(!id)return;const b=db.bills.find(x=>x.id===id);
+    if(b.paid){info("This bill is already paid.");return}
+    b.paid=true;const d=new Date(b.due);
+    if(b.repeat==="Weekly")d.setDate(d.getDate()+7);else if(b.repeat==="Monthly")d.setMonth(d.getMonth()+1);else if(b.repeat==="Yearly")d.setFullYear(d.getFullYear()+1);else{render();return}
+    db.bills.push({id:++nid,name:b.name,amount:b.amount,due:iso(d),repeat:b.repeat,paid:false});render()};
+}
+
+/* ================= Savings ================= */
+function goalForm(id){
+  const old=id?db.goals.find(g=>g.id===id):null;
+  form("Savings goal",[fld("Name",old?.name,"g_n"),fld("Target amount",old?.target,"g_t"),fld("Deadline (YYYY-MM-DD)",old?.deadline||off(90),"g_d")],()=>{
+    const rec={name:textOf($("#g_n").value),target:amountOf($("#g_t").value),deadline:dateOf($("#g_d").value)};
+    if(old)Object.assign(old,rec);else db.goals.push({id:++nid,...rec});
+  });
+}
+function Savings(p){
+  const rows=[...db.goals].sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  p.innerHTML=`<div class="tw"><table><thead><tr><th>Goal</th><th class="amt">Target (PHP)</th><th class="amt">Saved (PHP)</th><th>Progress</th><th>Deadline</th></tr></thead><tbody>
+  ${rows.map(g=>{const s=db.contributions.filter(c=>c.goal===g.id).reduce((a,c)=>a+c.amount,0),pc=Math.floor(Math.min(100,s/g.target*100));
+   return `<tr data-id="${g.id}"><td>${esc(g.name)}</td><td class="amt">${peso(g.target)}</td><td class="amt">${peso(s)}</td><td><div class="prog"><i style="width:${pc}%"></i><span>${pc}%</span></div></td><td>${g.deadline}</td></tr>`}).join("")}
+  </tbody></table></div>${crudBar(0,0,0,'<button class="btn" id="am">Add money</button>')}`;
+  wireCrud(()=>db.goals,()=>goalForm(null),id=>goalForm(id));
+  $("#am").onclick=()=>{const id=pick();if(!id)return;
+    form("Add money",[fld("Amount","","m_a")],()=>db.contributions.push({goal:id,amount:amountOf($("#m_a").value)}))};
+}
+
+/* ================= Summary ================= */
+function Summary(p){
+  const now=new Date();let from,to;
+  if(period==="Week"){const d=new Date(now);d.setDate(d.getDate()-((d.getDay()+6)%7));from=iso(d);d.setDate(d.getDate()+6);to=iso(d)}
+  else if(period==="Month"){from=iso(new Date(now.getFullYear(),now.getMonth(),1));to=iso(new Date(now.getFullYear(),now.getMonth()+1,0))}
+  else{from=now.getFullYear()+"-01-01";to=now.getFullYear()+"-12-31"}
+  const t=totals(from,to),by={};
+  db.transactions.forEach(x=>{const c=catOf(x.cid);if(c.type==="Expense"&&x.date>=from&&x.date<=to)by[c.name]=(by[c.name]||0)+x.amount});
+  const bar=(n,v,max,col)=>`<div class="bar"><i style="width:${max?v/max*100:0}%;background:${col}"></i><span>${n}: ${peso(v)}</span></div>`;
+  const mx=Math.max(t.inc,t.exp);
+  p.innerHTML=`<div class="row"><span>Period</span><select class="field" id="sp">${["Week","Month","Year"].map(o=>`<option ${o===period?"selected":""}>${o}</option>`).join("")}</select><button class="btn" id="sb">Back to Overview</button></div>
+  <div class="grid3"><div class="card"><div class="t">Remaining balance</div><div class="big">${peso(t.inc-t.exp)}</div></div>
+  <div class="card"><div class="t">Income</div><div class="big g">${peso(t.inc)}</div></div>
+  <div class="card"><div class="t">Expenses</div><div class="big r">${peso(t.exp)}</div></div></div>
+  <div class="card"><div class="t">Spending by category, income vs expenses</div>
+  ${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>bar(n,v,t.exp,"#8FB0D6")).join("")}
+  ${bar("Total income",t.inc,mx,"#86C79A")}${bar("Total expenses",t.exp,mx,"#E59A9A")}</div>`;
+  $("#sp").onchange=e=>{period=e.target.value;render()};$("#sb").onclick=()=>go("Overview");
+}
+
+/* ================= Categories ================= */
+function catForm(id){
+  const old=id?db.categories.find(c=>c.id===id):null;
+  form("Category",[fld("Name",old?.name,"c_n"),sel("Type",["Expense","Income"],old?.type||"Expense","c_t",!!old)],()=>{
+    const n=textOf($("#c_n").value),t=$("#c_t").value;
+    if(db.categories.some(c=>c.name===n&&c.type===t&&c!==old))throw "That category already exists.";
+    if(old)old.name=n;else db.categories.push({id:++nid,name:n,type:t});
+  });
+}
+function Categories(p){
+  const rows=[...db.categories].sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name));
+  p.innerHTML=`<div class="tw"><table><thead><tr><th>Category</th><th>Type</th></tr></thead><tbody>
+  ${rows.map(c=>`<tr data-id="${c.id}"><td>${esc(c.name)}</td><td>${c.type}</td></tr>`).join("")}</tbody></table></div>${crudBar()}`;
+  wireCrud(()=>db.categories,()=>catForm(null),id=>catForm(id));
+}
+
+/* ================= Settings ================= */
+function Settings(p){
+  p.innerHTML=`<div class="menu"><button class="btn" id="s1">Change password</button><button class="btn" id="s2">Back up data to file</button><button class="btn" id="s3">Restore data from file</button><button class="btn" id="s4">Manage categories</button><button class="btn" id="s5">About / Help</button></div>`;
+  $("#s1").onclick=()=>form("Change password",[
+    `<label>Current password</label><input class="field" type="password" id="p0">`,
+    `<label>New password (at least 8 characters)</label><input class="field" type="password" id="p1">`,
+    `<label>Confirm new password</label><input class="field" type="password" id="p2">`],()=>{
+    if(!$("#p0").value)throw "Current password is incorrect.";
+    if($("#p1").value.length<8)throw "Password must be at least 8 characters.";
+    if($("#p1").value!==$("#p2").value)throw "Passwords do not match.";
+  });
+  $("#s2").onclick=()=>{
+    const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="pocketledger-backup.plbackup";a.click();info("Backup saved.")};
+  $("#s3").onclick=()=>confirmBox("Restore will replace all current records. Continue?",()=>info("Restore is simulated in this prototype."));
+  $("#s4").onclick=()=>go("Categories");
+  $("#s5").onclick=()=>info("PocketLedger: personal finance management.\nYour account's records are stored in the shared database.\nBackup files are not encrypted.");
+}
+
+loginMode();
+</script>
+</body>
+</html>
